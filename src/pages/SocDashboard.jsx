@@ -1,0 +1,89 @@
+import React, { useState } from 'react';
+import { Layers } from 'lucide-react';
+import { useCaidSoc } from '../hooks/useCaidSoc';
+import Topbar from '../components/layout/Topbar';
+import KPIStrip from '../components/dashboard/KPIStrip';
+import IncidentQueue from '../components/incidents/IncidentQueue';
+import AttackGraph from '../components/graph/AttackGraph';
+import AttackTimeline from '../components/timeline/AttackTimeline';
+import CaseFilePanel from '../components/ai/CaseFilePanel';
+import EvidenceDrawer from '../components/graph/EvidenceDrawer';
+
+export default function SocDashboard() {
+  const {
+    incidents,
+    selectedId,
+    setSelectedId,
+    detail,
+    visibility,
+    metrics,
+    sseConnected,
+    replaying,
+    handleReplay,
+    handleActionDecision,
+    handleFalsePositive,
+    handleSimulateFalsifier,
+  } = useCaidSoc();
+
+  const [inspectedEvent, setInspectedEvent] = useState(null);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      <Topbar
+        visibility={visibility}
+        sseConnected={sseConnected}
+        replaying={replaying}
+        onReplay={handleReplay}
+      />
+
+      <KPIStrip metrics={metrics} />
+
+      <main className="flex-1 px-6 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <IncidentQueue
+          incidents={incidents}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
+
+        <section className="xl:col-span-5 space-y-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-orange-400" />
+                <h2 className="text-sm font-semibold text-slate-100">
+                  Kill-Chain Attack Graph (Click node/edge for raw proof)
+                </h2>
+              </div>
+              {detail?.incident && (
+                <span className="text-[11px] text-slate-400">
+                  {detail.events?.length || 0} correlated events
+                </span>
+              )}
+            </div>
+            <AttackGraph events={detail?.events || []} onSelectEvent={setInspectedEvent} />
+          </div>
+
+          <AttackTimeline
+            events={detail?.events || []}
+            contextTrailEvents={detail?.contextTrailEvents || []}
+            onSelectEvent={setInspectedEvent}
+          />
+        </section>
+
+        <section className="xl:col-span-4">
+          <CaseFilePanel
+            incident={detail?.incident}
+            caseFile={detail?.caseFile}
+            actions={detail?.actions || []}
+            onApproveAction={(incId, actId) => handleActionDecision(incId, actId, 'APPROVED')}
+            onRejectAction={(incId, actId) => handleActionDecision(incId, actId, 'REJECTED')}
+            onMarkFalsePositive={handleFalsePositive}
+            onRunFalsifierDemo={handleSimulateFalsifier}
+          />
+        </section>
+      </main>
+
+      <EvidenceDrawer event={inspectedEvent} onClose={() => setInspectedEvent(null)} />
+    </div>
+  );
+}
