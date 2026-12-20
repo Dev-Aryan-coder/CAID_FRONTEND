@@ -8,6 +8,8 @@ import AttackGraph from '../components/graph/AttackGraph';
 import AttackTimeline from '../components/timeline/AttackTimeline';
 import CaseFilePanel from '../components/ai/CaseFilePanel';
 import EvidenceDrawer from '../components/graph/EvidenceDrawer';
+import { BackgroundBeams } from '../components/ui/background-beams';
+import { CardSpotlight } from '../components/ui/card-spotlight';
 
 export default function SocDashboard() {
   const {
@@ -28,7 +30,9 @@ export default function SocDashboard() {
   const [inspectedEvent, setInspectedEvent] = useState(null);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="relative min-h-screen bg-[#030712] text-slate-100 flex flex-col">
+      <BackgroundBeams />
+
       <Topbar
         visibility={visibility}
         sseConnected={sseConnected}
@@ -38,7 +42,7 @@ export default function SocDashboard() {
 
       <KPIStrip metrics={metrics} />
 
-      <main className="flex-1 px-6 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+      <main className="relative z-10 flex-1 px-6 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
         <IncidentQueue
           incidents={incidents}
           selectedId={selectedId}
@@ -46,7 +50,7 @@ export default function SocDashboard() {
         />
 
         <section className="xl:col-span-5 space-y-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <CardSpotlight className="p-4" radius={260} color="rgba(34, 211, 238, 0.10)">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-orange-400" />
@@ -55,13 +59,13 @@ export default function SocDashboard() {
                 </h2>
               </div>
               {detail?.incident && (
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] font-mono text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded-full">
                   {detail.events?.length || 0} correlated events
                 </span>
               )}
             </div>
             <AttackGraph events={detail?.events || []} onSelectEvent={setInspectedEvent} />
-          </div>
+          </CardSpotlight>
 
           <AttackTimeline
             events={detail?.events || []}

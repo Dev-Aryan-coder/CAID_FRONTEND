@@ -1,5 +1,7 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { Database, Zap, ShieldAlert, CheckCheck } from 'lucide-react';
+import { BentoGrid, BentoGridItem } from '../ui/bento-grid';
 
 export default function KPIStrip({ metrics }) {
   const compressionData = [
@@ -9,43 +11,74 @@ export default function KPIStrip({ metrics }) {
   ];
 
   return (
-    <section className="px-6 py-4 grid grid-cols-1 lg:grid-cols-6 gap-3 border-b border-slate-800/70">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
-        <div className="text-[11px] text-slate-400 uppercase">Raw Logs Ingested</div>
-        <div className="text-2xl font-bold text-sky-400 mt-1">{metrics.rawEvents}</div>
-      </div>
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
-        <div className="text-[11px] text-slate-400 uppercase">Standalone Triggers</div>
-        <div className="text-2xl font-bold text-amber-400 mt-1">{metrics.triggers}</div>
-      </div>
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
-        <div className="text-[11px] text-slate-400 uppercase">Correlated Incidents</div>
-        <div className="text-2xl font-bold text-rose-400 mt-1">{metrics.incidents}</div>
-      </div>
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
-        <div className="text-[11px] text-slate-400 uppercase">Suppressed Changes</div>
-        <div className="text-2xl font-bold text-emerald-400 mt-1">{metrics.suppressedChanges}</div>
-        <div className="text-[10px] text-slate-500">via known_changes</div>
-      </div>
-      <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2.5 flex items-center gap-3">
-        <div className="text-xs font-semibold text-slate-300 w-28 shrink-0">
-          Alert Compression Funnel
-        </div>
-        <div className="h-16 flex-1">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={compressionData} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
-              <XAxis type="number" hide />
-              <YAxis type="category" dataKey="stage" width={65} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: 11 }} />
-              <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-                {compressionData.map((entry, idx) => (
-                  <Cell key={idx} fill={entry.color} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
+    <section className="relative z-10 px-6 py-4 border-b border-slate-800/60">
+      <BentoGrid>
+        <BentoGridItem
+          title="Raw Logs Ingested"
+          value={<span className="text-sky-400">{metrics.rawEvents}</span>}
+          icon={<Database className="w-4 h-4" />}
+          accentClass="from-sky-500/15 via-transparent to-transparent"
+        />
+        <BentoGridItem
+          title="Standalone Triggers"
+          value={<span className="text-amber-400">{metrics.triggers}</span>}
+          icon={<Zap className="w-4 h-4" />}
+          accentClass="from-amber-500/15 via-transparent to-transparent"
+        />
+        <BentoGridItem
+          title="Correlated Incidents"
+          value={<span className="text-rose-400">{metrics.incidents}</span>}
+          icon={<ShieldAlert className="w-4 h-4" />}
+          accentClass="from-rose-500/15 via-transparent to-transparent"
+        />
+        <BentoGridItem
+          title="Suppressed Changes"
+          value={<span className="text-emerald-400">{metrics.suppressedChanges}</span>}
+          subtext="via known_changes"
+          icon={<CheckCheck className="w-4 h-4" />}
+          accentClass="from-emerald-500/15 via-transparent to-transparent"
+        />
+        <BentoGridItem
+          className="sm:col-span-2 lg:col-span-2 p-2.5"
+          accentClass="from-indigo-500/15 via-cyan-500/10 to-transparent"
+        >
+          <div className="flex items-center gap-3 h-full">
+            <div className="text-xs font-semibold text-slate-300 w-28 shrink-0">
+              Alert Compression Funnel
+            </div>
+            <div className="h-16 flex-1">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={compressionData}
+                  layout="vertical"
+                  margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
+                >
+                  <XAxis type="number" hide />
+                  <YAxis
+                    type="category"
+                    dataKey="stage"
+                    width={65}
+                    tick={{ fill: '#94a3b8', fontSize: 10 }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0f172a',
+                      borderColor: '#334155',
+                      fontSize: 11,
+                      borderRadius: '8px',
+                    }}
+                  />
+                  <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                    {compressionData.map((entry, idx) => (
+                      <Cell key={idx} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </BentoGridItem>
+      </BentoGrid>
     </section>
   );
 }

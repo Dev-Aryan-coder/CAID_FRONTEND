@@ -1,16 +1,23 @@
 import React from 'react';
 import { Shield, Eye, Radio, Play } from 'lucide-react';
+import { Spotlight } from '../ui/spotlight';
+import { MovingBorderButton } from '../ui/moving-border';
 
 export default function Topbar({ visibility, sseConnected, replaying, onReplay }) {
   return (
-    <header className="border-b border-slate-800 bg-slate-900/85 backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-indigo-600/20 border border-indigo-500/40">
-          <Shield className="w-5 h-5 text-indigo-400" />
+    <header className="relative overflow-hidden border-b border-slate-800/80 glass-panel px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 z-20">
+      <Spotlight className="-top-44 left-0 md:left-32" fill="#6366f1" />
+
+      <div className="relative z-10 flex items-center gap-3">
+        <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/40 shadow-[0_0_20px_-6px_rgba(99,102,241,0.75)]">
+          <Shield className="w-5 h-5 text-indigo-300" />
         </div>
         <div>
-          <h1 className="text-base font-bold tracking-tight text-white">
-            CAID <span className="text-xs font-normal text-indigo-400 ml-1">Cyber AI Defence · PS-01</span>
+          <h1 className="text-base font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent">
+            CAID{' '}
+            <span className="text-xs font-medium text-indigo-400 ml-1 tracking-normal">
+              Cyber AI Defence · PS-01
+            </span>
           </h1>
           <p className="text-[11px] text-slate-400">
             Entity-Aware Multi-Stage Correlation &amp; Falsifier-Verified SOC
@@ -18,35 +25,39 @@ export default function Topbar({ visibility, sseConnected, replaying, onReplay }
         </div>
       </div>
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-xs">
+      <div className="relative z-10 flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800/90 bg-slate-950/80 backdrop-blur text-xs">
           <Eye className="w-3.5 h-3.5 text-cyan-400" />
           <span className="text-slate-400">Telemetry Visibility:</span>
-          <span className={`font-bold ${visibility.score >= 0.9 ? 'text-emerald-400' : 'text-amber-400'}`}>
+          <span
+            className={`font-bold font-mono ${
+              visibility.score >= 0.9 ? 'text-emerald-400' : 'text-amber-400'
+            }`}
+          >
             {Math.round((visibility.score || 1) * 100)}%
           </span>
           {visibility.missing?.length > 0 && (
-            <span className="text-amber-300 text-[11px]">
+            <span className="text-amber-300/90 text-[11px]">
               (Offline: {visibility.missing.join(', ')})
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-xs">
-          <Radio className={`w-3.5 h-3.5 ${sseConnected ? 'text-emerald-400 animate-pulse' : 'text-slate-500'}`} />
-          <span className={sseConnected ? 'text-emerald-300' : 'text-slate-400'}>
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-800/90 bg-slate-950/80 backdrop-blur text-xs">
+          <Radio
+            className={`w-3.5 h-3.5 ${
+              sseConnected ? 'text-emerald-400 animate-pulse' : 'text-slate-500'
+            }`}
+          />
+          <span className={sseConnected ? 'text-emerald-300 font-medium' : 'text-slate-400'}>
             {sseConnected ? 'LIVE SSE' : 'SSE IDLE'}
           </span>
         </div>
 
-        <button
-          onClick={onReplay}
-          disabled={replaying}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white transition cursor-pointer"
-        >
-          <Play className="w-3.5 h-3.5" />
-          {replaying ? 'Replaying Stream...' : 'Replay Attack Stream'}
-        </button>
+        <MovingBorderButton onClick={onReplay} disabled={replaying}>
+          <Play className="w-3.5 h-3.5 text-cyan-300" />
+          <span>{replaying ? 'Replaying Stream...' : 'Replay Attack Stream'}</span>
+        </MovingBorderButton>
       </div>
     </header>
   );

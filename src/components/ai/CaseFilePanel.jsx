@@ -1,5 +1,8 @@
 import React from 'react';
 import { ShieldCheck, ShieldAlert, CheckCircle2, XCircle, Cpu, Sparkles } from 'lucide-react';
+import { CardSpotlight } from '../ui/card-spotlight';
+import { HoverBorderGradient } from '../ui/hover-border-gradient';
+import { TextGenerateEffect } from '../ui/text-generate-effect';
 
 export default function CaseFilePanel({
   incident,
@@ -19,7 +22,7 @@ export default function CaseFilePanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <CardSpotlight className="p-4" radius={240} color="rgba(99, 102, 241, 0.16)">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-indigo-400" />
@@ -34,26 +37,28 @@ export default function CaseFilePanel({
           )}
         </div>
 
-        <p className="text-xs text-slate-300 leading-relaxed mb-3">
-          {report?.executive_summary || caseFile?.template_fallback_text || 'Investigation pending...'}
-        </p>
+        <div className="mb-3">
+          <TextGenerateEffect
+            words={report?.executive_summary || caseFile?.template_fallback_text || 'Investigation pending...'}
+          />
+        </div>
 
         {hypothesis?.hypothesis && (
-          <div className="text-xs bg-slate-950/70 border border-slate-800 rounded-lg p-2.5 mb-2">
+          <div className="text-xs bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5 mb-2">
             <span className="text-indigo-400 font-semibold">Investigator Hypothesis: </span>
             <span className="text-slate-300">{hypothesis.hypothesis}</span>
           </div>
         )}
 
         {challenger?.benign_alternative && (
-          <div className="text-xs bg-slate-950/70 border border-slate-800 rounded-lg p-2.5">
+          <div className="text-xs bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
             <span className="text-cyan-400 font-semibold">Qwen Challenger (Fresh Ctx): </span>
             <span className="text-slate-300">{challenger.benign_alternative}</span>
           </div>
         )}
-      </div>
+      </CardSpotlight>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <CardSpotlight className="p-4" radius={240} color="rgba(244, 63, 94, 0.12)">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             {audit?.overall_passed ? (
@@ -64,12 +69,9 @@ export default function CaseFilePanel({
             <h3 className="text-sm font-semibold text-slate-100">4 Plain-Code Falsifiers</h3>
           </div>
           {onRunFalsifierDemo && (
-            <button
-              onClick={() => onRunFalsifierDemo(incident.incident_id)}
-              className="text-[11px] px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer"
-            >
+            <HoverBorderGradient onClick={() => onRunFalsifierDemo(incident.incident_id)}>
               Simulate Hallucination
-            </button>
+            </HoverBorderGradient>
           )}
         </div>
 
@@ -100,9 +102,9 @@ export default function CaseFilePanel({
             </div>
           ))}
         </div>
-      </div>
+      </CardSpotlight>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <CardSpotlight className="p-4" radius={240} color="rgba(251, 146, 60, 0.12)">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-orange-400" />
@@ -110,7 +112,7 @@ export default function CaseFilePanel({
           </div>
           <button
             onClick={() => onMarkFalsePositive?.(incident.incident_id)}
-            className="text-[11px] px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+            className="text-[11px] px-2.5 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
           >
             Mark False Positive (Pitfall)
           </button>
@@ -120,11 +122,11 @@ export default function CaseFilePanel({
           {actions.map((act) => (
             <div
               key={act.action_id}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 text-xs flex items-center justify-between gap-2"
+              className="rounded-lg border border-slate-800/90 bg-slate-950/75 p-2.5 text-xs flex items-center justify-between gap-2"
             >
               <div>
                 <div className="font-semibold text-slate-200">
-                  {act.action_type} <span className="text-indigo-400">({act.target})</span>
+                  {act.action_type} <span className="text-indigo-400 font-mono">({act.target})</span>
                 </div>
                 <div className="text-slate-400 mt-0.5">{act.rationale}</div>
               </div>
@@ -132,13 +134,13 @@ export default function CaseFilePanel({
                 <div className="flex gap-1.5 shrink-0">
                   <button
                     onClick={() => onApproveAction?.(incident.incident_id, act.action_id)}
-                    className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer"
+                    className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer transition"
                   >
                     Approve
                   </button>
                   <button
                     onClick={() => onRejectAction?.(incident.incident_id, act.action_id)}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition"
                   >
                     Reject
                   </button>
@@ -147,7 +149,7 @@ export default function CaseFilePanel({
                 <span
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                     act.approval_status === 'APPROVED'
-                      ? 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                       : 'bg-slate-800 text-slate-400'
                   }`}
                 >
@@ -157,7 +159,7 @@ export default function CaseFilePanel({
             </div>
           ))}
         </div>
-      </div>
+      </CardSpotlight>
     </div>
   );
 }
