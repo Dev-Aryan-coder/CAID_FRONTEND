@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 26 160 204" width="256" height="326" role="img" aria-labelledby="caid-tr-title">
+  <title id="caid-tr-title">CAID — Cyber AI Defence Logo (Transparent)</title>
+  <defs>
+    <linearGradient id="ct-grad" x1="48" y1="128" x2="208" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#229CFF"/>
+      <stop offset="48%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="ct-check-grad" x1="112" y1="142" x2="152" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#34E5C0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer symmetrical shield -->
+  <path
+    d="M128 38 L194 74 V136 C194 173 166 198 128 218 C90 198 62 173 62 136 V74 Z"
+    fill="none"
+    stroke="url(#ct-grad)"
+    stroke-width="8.5"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Symmetrical outer circuit branches -->
+  <g fill="none" stroke="url(#ct-grad)" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter">
+    <polyline points="118,86 88,104 88,142"/>
+    <polyline points="97,158 128,176"/>
+    <polyline points="138,86 168,104 168,142"/>
+    <polyline points="159,158 138,170"/>
+    <polyline points="128,94 128,108 109,119 109,140 128,151 128,176"/>
+    <polyline points="128,151 148,140 148,128"/>
+  </g>
+
+  <!-- Central verified checkmark -->
+  <polyline
+    points="116,130 125,139 148,116"
+    fill="none"
+    stroke="url(#ct-check-grad)"
+    stroke-width="7.5"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Left & right correlated graph nodes -->
+  <circle cx="88" cy="151" r="9.5" fill="none" stroke="#38BDF8" stroke-width="6"/>
+  <circle cx="168" cy="151" r="9.5" fill="none" stroke="#2DD4BF" stroke-width="6"/>
+
+  <!-- Top focal threat node (magenta) -->
+  <circle cx="128" cy="80" r="10.5" fill="none" stroke="#FF1E6E" stroke-width="6.5"/>
+</svg>

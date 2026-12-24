@@ -6,12 +6,14 @@ The backend, ML service and test results are in [CAID_BACKEND_AIML](https://gith
 
 ## What you can do
 
-- **Watch an attack grow:** click **Replay Attack Live** and the graph, timeline and score build up step by step.
-- **See why:** each event shows the rule that flagged it, and **Why this score?** shows how the score adds up.
+- **Watch an attack grow:** click **Replay attack** and the attack flow and score build up step by step. Press **Play** to watch any past attack again.
+- **See why:** each event shows the rule that flagged it, and **Risk score** shows how the score adds up.
 - **Check the AI:** each sentence shows its evidence, and unsupported sentences are crossed out. A label shows whether the report is live AI, a saved answer or rule-based.
-- **Try to fool it:** **Simulate Hallucination** tests the five Falsifiers with an invented claim, without changing the real report.
+- **Try to fool it:** **AI report > Try to fool the checks** tests the five Falsifiers with an invented claim, without changing the real report.
 - **Decide:** approve or reject each recommended action, or mark the incident as a false positive. CAID records decisions and does not carry them out.
-- **Share it:** **PDF report** downloads the open incident. The PDF supports English and Western European letters.
+- **Turn animations on or off:** use the switch at the bottom of the sidebar. By default CAID follows the computer's animation setting.
+- **Find things fast:** press **Ctrl K** to jump to any page or incident.
+- **Share it:** **Response > Download PDF report** saves the open incident. The PDF supports English and Western European letters.
 
 ## Set up
 
@@ -41,20 +43,23 @@ The local Vite server adds the key to each request, so it never reaches the brow
 
 | What you see | What to do |
 |---|---|
-| No incidents, and "SSE IDLE" | Check that the backend is running and that both keys match, then restart `npm run dev` |
-| "Rule-based summary, no AI" | Groq keys are missing or the daily limit is used up |
+| "Cannot reach the CAID backend", or "Not connected" | Check that the backend is running and that both keys match, then restart `npm run dev` |
+| "Rule-based, no AI" | Groq keys are missing or the daily limit is used up |
 | "AI service offline" | Start the ML service on port 8001 |
 
 ## Main files
 
 | File | Purpose |
 |---|---|
-| `src/pages/SocDashboard.jsx` | Page layout |
+| `src/navigation.js` | Sidebar pages, names and icons |
+| `src/App.jsx` | Layout, page switching and shortcuts |
+| `src/pages/` | One file per sidebar page |
+| `src/components/ui/kit.jsx` | Shared cards, tags, buttons and meters |
+| `src/components/graph/` | Attack flow: layouts, boxes and lines |
 | `src/hooks/useCaidSoc.js` | Data loading, live updates and actions |
-| `src/components/graph/AttackGraph.jsx` | Attack graph |
-| `src/components/incidents/ScorePanel.jsx` | "Why this score?" |
-| `src/components/ai/CaseFilePanel.jsx` | AI report, Falsifiers and approvals |
 | `src/utils/incidentReport.js` | PDF report |
 | `vite.config.js` | Local server, API forwarding and key |
 
-Built with React 19, Vite 8, Tailwind CSS 4, React Flow, Recharts and jsPDF.
+The design uses black, grey and white only. Urgency is shown by brightness and filled bars, never by colour alone.
+
+Built with React 19, Vite 8, Tailwind CSS 4, React Flow, dagre and jsPDF. The layout ideas were inspired by Aceternity UI, EvilCharts, BoardUI and beUI; no code was copied from them.

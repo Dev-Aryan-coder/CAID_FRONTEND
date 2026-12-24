@@ -28,6 +28,8 @@ export function useCaidSoc() {
   // null when idle, otherwise { step, total, waitingForAi } or { error }
   const [replay, setReplay] = useState(null);
   const [falsifierDemo, setFalsifierDemo] = useState(null);
+  const [problem, setProblem] = useState('');
+  const [loaded, setLoaded] = useState(false);
 
   const refreshOverview = useCallback(async () => {
     try {
@@ -39,12 +41,14 @@ export function useCaidSoc() {
       setIncidents(incList);
       setVisibility(vis);
       setMetrics(met);
+      setProblem('');
+      setLoaded(true);
       if (incList.length && !selectedId) {
         setSelectedId(incList[0].incident_id);
       }
       return incList;
     } catch {
-      // backend may still be starting
+      setProblem('Cannot reach the CAID backend. Check that it is running and that the API key matches.');
       return [];
     }
   }, [selectedId]);
@@ -95,7 +99,7 @@ export function useCaidSoc() {
     return () => es.close();
   }, [refreshOverview, refreshDetail, selectedId]);
 
-  const handleReplay = async () => {
+  const handleReplay = useCallback(async () => {
     setReplay({ step: 0, total: 0 });
     openNextIncident.current = true;
     try {
@@ -104,26 +108,36 @@ export function useCaidSoc() {
       openNextIncident.current = false;
       setReplay({ error: 'The replay could not start. Is the backend running?' });
     }
+  }, []);
+
+  // Runs a change, then reloads. A failure is shown to the person instead of being ignored.
+  const change = async (incidentId, work, failure) => {
+    try {
+      await work();
+    } catch {
+      setProblem(failure);
+      return;
+    }
+    await Promise.all([refreshOverview(), refreshDetail(incidentId)]);
   };
 
-  const handleActionDecision = async (incidentId, actionId, decision) => {
-    await decideAction(incidentId, actionId, decision);
-    await refreshOverview();
-    await refreshDetail(incidentId);
-  };
+  const handleActionDecision = (incidentId, actionId, decision) =>
+    change(incidentId, () => decideAction(incidentId, actionId, decision), 'Your decision was not saved. Try again.');
 
-  const handleFalsePositive = async (incidentId) => {
-    await markIncidentFalsePositive(
+  const handleFalsePositive = (incidentId) =>
+    change(
       incidentId,
-      'Analyst verified benign activity; recorded in Pitfall Registry.'
+      () => markIncidentFalsePositive(incidentId, 'Analyst verified benign activity; recorded in Pitfall Registry.'),
+      'The incident was not updated. Try again.'
     );
-    await refreshOverview();
-    await refreshDetail(incidentId);
-  };
 
   const handleSimulateFalsifier = async (incidentId) => {
-    const result = await simulateFalsifier(incidentId);
-    setFalsifierDemo({ incidentId, audit: result.falsifier_audit });
+    try {
+      const result = await simulateFalsifier(incidentId);
+      setFalsifierDemo({ incidentId, audit: result.falsifier_audit });
+    } catch {
+      setProblem('The test could not run. Check that the ML service is running.');
+    }
   };
 
   return {
@@ -135,6 +149,8 @@ export function useCaidSoc() {
     metrics,
     sseConnected,
     replay,
+    problem,
+    loaded,
     handleReplay,
     handleActionDecision,
     handleFalsePositive,

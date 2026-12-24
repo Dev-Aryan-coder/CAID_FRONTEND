@@ -1,102 +1,69 @@
 @import "tailwindcss";
 
+/* Black, grey and white only. White marks what matters most; there are no gradients. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-soc-bg: #030712;
-  --color-soc-surface: #0b1120;
-  --color-soc-border: #1e293b;
-  --color-soc-accent: #6366f1;
-  --color-soc-cyan: #22d3ee;
+  --color-page: #0a0a0a;
+  --color-panel: #121212;
+  --color-raised: #1c1c1c;
+  --color-line: #2a2a2a;
+  --color-strong: #4a4a4a;
+  --color-dim: #9a9a9a;
+  --color-soft: #c9c9c9;
 
-  --animate-spotlight: spotlight 2s ease 0.25s 1 forwards;
-  --animate-shimmer: shimmer 2.4s linear infinite;
-  --animate-border-beam: border-beam 4s linear infinite;
-  --animate-pulse-slow: pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-rise: rise 0.28s ease-out both;
+  --animate-blink: blink 1.6s ease-in-out infinite;
 
-  @keyframes spotlight {
-    0% {
-      opacity: 0;
-      transform: translate(-72%, -62%) scale(0.5);
-    }
-    100% {
-      opacity: 1;
-      transform: translate(-50%, -40%) scale(1);
-    }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
   }
-
-  @keyframes shimmer {
-    from {
-      background-position: 0 0;
-    }
-    to {
-      background-position: -200% 0;
-    }
-  }
-
-  @keyframes border-beam {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
+  @keyframes blink {
+    50% { opacity: 0.25; }
   }
 }
 
 @layer base {
-  html,
+  html, body, #root { height: 100%; }
   body {
-    background-color: var(--color-soc-bg);
-    color: #f1f5f9;
+    background: var(--color-page);
+    color: #fff;
     font-family: var(--font-sans);
-    overflow-x: hidden;
   }
-
-  /* Subtle dark SOC scrollbars */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #030712;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #1e293b;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
-  }
+  button { transition: scale 0.12s ease-out; }
+  button:not(:disabled) { cursor: pointer; }
+  button:not(:disabled):active { scale: 0.97; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-strong) transparent; }
 }
 
-/* Aceternity-style subtle dot & grid background helpers */
-.bg-grid-soc {
-  background-size: 40px 40px;
-  background-image:
-    linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+.react-flow { --xy-background-color: var(--color-page); --xy-edge-stroke: #6b6b6b; }
+.react-flow__controls { border: 1px solid var(--color-line); border-radius: 8px; overflow: hidden; box-shadow: none; }
+.react-flow__controls button { background: var(--color-panel); border-color: var(--color-line); color: #fff; fill: #fff; }
+.react-flow__controls button:hover { background: var(--color-raised); }
+.react-flow__attribution { background: transparent; }
+.react-flow__attribution a { color: #6b6b6b; }
+
+.ripple { position: fixed; z-index: 60; overflow: hidden; pointer-events: none; mix-blend-mode: difference; }
+.ripple i { position: absolute; border-radius: 50%; background: #fff; animation: ripple 0.55s ease-out both; }
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.35; }
+  to { transform: scale(1); opacity: 0; }
 }
 
-.bg-dot-soc {
-  background-size: 20px 20px;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+/* Scroll effects run in the browser's own animation engine, so they need no JavaScript. */
+[data-motion="on"] .scroll-area { scroll-behavior: smooth; }
+@supports (animation-timeline: view()) {
+  [data-motion="on"] .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  [data-motion="on"] .scroll-line { animation: grow linear both; animation-timeline: scroll(nearest); }
 }
+.scroll-line { transform: scaleX(0); transform-origin: left; }
+@keyframes reveal { from { opacity: 0.15; transform: translateY(26px) scale(0.985); } }
+@keyframes grow { to { transform: scaleX(1); } }
 
-/* Glass card utility matching Aceternity aesthetics */
-.glass-panel {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(3, 7, 18, 0.9) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+[data-motion="off"] #root :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
 }
-
-/* React Flow dark controls polish */
-.react-flow__controls button {
-  background-color: #0f172a !important;
-  border-color: #1e293b !important;
-  color: #cbd5e1 !important;
-}
-.react-flow__controls button:hover {
-  background-color: #1e293b !important;
-}
+[data-motion="off"] .moving-dot { display: none; }

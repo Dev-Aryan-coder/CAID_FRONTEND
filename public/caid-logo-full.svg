@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-labelledby="caid-full-title">
+  <title id="caid-full-title">CAID — Cyber AI Defence Full Logo</title>
+  <defs>
+    <linearGradient id="cf-shield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="cf-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13161C"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full horizontal dark badge -->
+  <rect x="4" y="4" width="632" height="152" rx="28" fill="url(#cf-bg)" stroke="#1E293B" stroke-width="2.5"/>
+
+  <!-- Emblem mark (scaled cleanly on left) -->
+  <g transform="translate(26, 16) scale(0.5)">
+    <path d="M128 38 L202 74 V136 C202 178 169 208 128 222 C87 208 54 178 54 136 V74 Z"
+          fill="none" stroke="url(#cf-shield)" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M128 56 L186 84 V135 C186 168 160 192 128 204 C96 192 70 168 70 135 V84 Z"
+          fill="#0F172A" fill-opacity="0.72" stroke="#2DD4BF" stroke-opacity="0.24" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="94" y1="112" x2="128" y2="148" stroke="url(#cf-shield)" stroke-width="7.5" stroke-linecap="round"/>
+    <line x1="128" y1="148" x2="162" y2="104" stroke="url(#cf-shield)" stroke-width="7.5" stroke-linecap="round"/>
+    <line x1="94" y1="112" x2="162" y2="104" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="5" stroke-dasharray="6 8" stroke-linecap="round"/>
+    <circle cx="128" cy="148" r="11" fill="#0B0B0D" stroke="#2DD4BF" stroke-width="6"/>
+    <circle cx="128" cy="148" r="3.5" fill="#2DD4BF"/>
+    <circle cx="94" cy="112" r="9.5" fill="#0B0B0D" stroke="#38BDF8" stroke-width="5.5"/>
+    <circle cx="162" cy="104" r="9.5" fill="#0B0B0D" stroke="#2DD4BF" stroke-width="5.5"/>
+    <circle cx="128" cy="74" r="8" fill="#FF1E6E"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="180" y="92" fill="#FFFFFF" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="8">CAID</text>
+  <text x="184" y="126" fill="#2DD4BF" font-family="JetBrains Mono, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="4.2">CYBER AI DEFENCE</text>
+  <circle cx="426" cy="48" r="5" fill="#FF1E6E"/>
+</svg>

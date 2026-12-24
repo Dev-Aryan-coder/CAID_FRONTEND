@@ -3,21 +3,85 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23818cf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="/caid-logo.svg" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
     <title>CAID — Cyber AI Defence (PS-01 SOC)</title>
+    <script>
+      // The person's choice in CAID wins; otherwise follow the computer's animation setting.
+      document.documentElement.dataset.motion =
+        localStorage.getItem('caid-motion') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+    </script>
+    <!-- The loading screen is plain HTML and CSS, so it appears before any JavaScript has loaded. -->
+    <style>
+      body { margin: 0; background: #0a0a0a; }
+      #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; color: #fff; font-family: "Inter", system-ui, sans-serif; cursor: pointer; overflow: hidden; }
+      #splash .half { position: absolute; left: 0; right: 0; height: 50.2%; background: #0a0a0a; transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1); }
+      #splash .half:nth-child(1) { top: 0; border-bottom: 1px solid #0a0a0a; }
+      #splash .half:nth-child(2) { bottom: 0; }
+      #splash .middle { position: relative; display: flex; flex-direction: column; align-items: center; transition: opacity 0.3s, transform 0.45s ease-in; }
+      #splash svg { width: 112px; height: 143px; }
+      #splash [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards, solid 0s 1.6s forwards; }
+      #splash .logo-branch { animation-duration: 0.55s, 0s; animation-delay: 0.55s, 1.6s; }
+      #splash .logo-check { animation-duration: 0.35s, 0s; animation-delay: 1.2s, 1.6s; }
+      #splash .logo-dot { transform-box: fill-box; transform-origin: center; animation: pop 0.35s 1.05s cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+      #splash h1 { display: flex; margin: 26px 0 0; font-size: 30px; font-weight: 700; letter-spacing: 0.32em; text-indent: 0.32em; }
+      #splash h1 span { animation: letter 0.45s ease-out both; }
+      #splash h1 span:nth-child(1) { animation-delay: 0.75s; }
+      #splash h1 span:nth-child(2) { animation-delay: 0.83s; }
+      #splash h1 span:nth-child(3) { animation-delay: 0.91s; }
+      #splash h1 span:nth-child(4) { animation-delay: 0.99s; }
+      #splash .bar { width: 200px; height: 2px; margin: 26px 0 14px; background: #2a2a2a; overflow: hidden; }
+      #splash .bar i { display: block; height: 100%; background: #fff; transform: scaleX(0.08); transform-origin: left; transition: transform 0.5s ease-out; }
+      #splash p { margin: 0; height: 20px; font-size: 13px; color: #9a9a9a; }
+      #splash .hint { position: absolute; bottom: 28px; color: #6f6f6f; font-size: 12px; animation: letter 0.4s 1.6s ease-out both; transition: opacity 0.2s; }
+      #splash.open { pointer-events: none; }
+      #splash.open .half:nth-child(1) { transform: translateY(-101%); border-color: #fff; }
+      #splash.open .half:nth-child(2) { transform: translateY(101%); }
+      #splash.open .middle { opacity: 0; transform: scale(1.18); }
+      #splash.open .hint { opacity: 0; animation: none; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      /* A drawn line leaves a hairline gap where it meets itself, so finish with a solid one. */
+      @keyframes solid { to { stroke-dasharray: none; } }
+      @keyframes pop { from { transform: scale(0); } }
+      @keyframes letter { from { opacity: 0; transform: translateY(10px); } }
+      [data-motion="off"] #splash *, [data-motion="off"] #splash [pathLength] { animation: none !important; stroke-dasharray: none; }
+      [data-motion="off"] #splash .half, [data-motion="off"] #splash .middle { transition: opacity 0.2s; }
+      [data-motion="off"] #splash.open .half, [data-motion="off"] #splash.open .middle { transform: none !important; opacity: 0; }
+    </style>
   </head>
-  <body class="bg-[#030712] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <body class="antialiased selection:bg-white selection:text-black">
     <div id="root"></div>
+    <div id="splash" role="status" aria-label="CAID is loading">
+      <div class="half"></div>
+      <div class="half"></div>
+      <div class="middle">
+        <svg viewBox="48 26 160 204" fill="none" stroke="currentColor" aria-hidden="true">
+          <path class="logo-shield" pathLength="1" d="M128 38 L194 74 V136 C194 173 166 198 128 218 C90 198 62 173 62 136 V74 Z" stroke-width="8.5" />
+          <g stroke-width="6.5" stroke-linecap="square">
+            <polyline class="logo-branch" pathLength="1" points="118,86 88,104 88,142" />
+            <polyline class="logo-branch" pathLength="1" points="97,158 128,176" />
+            <polyline class="logo-branch" pathLength="1" points="138,86 168,104 168,142" />
+            <polyline class="logo-branch" pathLength="1" points="159,158 138,170" />
+            <polyline class="logo-branch" pathLength="1" points="128,94 128,108 109,119 109,140 128,151 128,176" />
+            <polyline class="logo-branch" pathLength="1" points="128,151 148,140 148,128" />
+          </g>
+          <polyline class="logo-check" pathLength="1" points="116,130 125,139 148,116" stroke-width="7.5" />
+          <circle class="logo-dot" cx="88" cy="151" r="9.5" stroke-width="6" />
+          <circle class="logo-dot" cx="168" cy="151" r="9.5" stroke-width="6" />
+          <circle class="logo-dot" cx="128" cy="80" r="10.5" stroke-width="6.5" />
+        </svg>
+        <h1 aria-label="CAID"><span>C</span><span>A</span><span>I</span><span>D</span></h1>
+        <div class="bar"><i></i></div>
+        <p>Starting</p>
+      </div>
+      <p class="hint">Click or scroll to skip</p>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

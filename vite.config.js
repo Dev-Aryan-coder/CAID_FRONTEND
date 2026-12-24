@@ -9,9 +9,6 @@ const readKey = (folder) => loadEnv('', fileURLToPath(new URL(folder, import.met
 const apiKey = readKey('.') || readKey('..')
 
 export default defineConfig({
-  devtools: {
-    apply: 'serve',
-  },
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
