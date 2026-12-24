@@ -1,6 +1,11 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv } from 'vite'
+
+// The local server adds the key to API requests, so it is never sent to the browser.
+const projectRoot = fileURLToPath(new URL('..', import.meta.url))
+const apiKey = loadEnv('', projectRoot, 'CAID_').CAID_API_KEY
 
 export default defineConfig({
   devtools: {
@@ -13,6 +18,7 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+        headers: apiKey ? { 'X-API-Key': apiKey } : {},
       },
     },
   },

@@ -59,6 +59,7 @@ export default function AttackTimeline({ events = [], contextTrailEvents = [], o
               <div className="mt-1 font-medium text-slate-200">
                 {ev.raw_actor} → <span className="text-indigo-300">{ev.action}</span> on {ev.target_asset_id} ({ev.outcome})
               </div>
+              {ev.rule_name && <div className="mt-0.5 text-amber-200/90">Why: {ev.rule_name}</div>}
             </div>
           );
         })}

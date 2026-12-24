@@ -3,8 +3,8 @@ import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
   MarkerType,
+  Position,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { isCrownJewelAsset } from '../../utils/formatters';
@@ -26,7 +26,8 @@ export default function AttackGraph({ events = [], onSelectEvent }) {
     const entityId = sorted[0].resolved_entity_id;
     nodeMap.set(`entity:${entityId}`, {
       id: `entity:${entityId}`,
-      position: { x: 40, y: 140 },
+      position: { x: 0, y: 110 },
+      sourcePosition: Position.Right,
       data: { label: `👤 ${entityId}` },
       style: {
         background: NODE_COLORS.entity.bg,
@@ -43,13 +44,16 @@ export default function AttackGraph({ events = [], onSelectEvent }) {
     sorted.forEach((ev, idx) => {
       const assetKey = `asset:${ev.target_asset_id}`;
       if (!nodeMap.has(assetKey)) {
-        const col = seenAssets.length;
+        // Two rows keep the whole attack readable at the panel's width.
+        const index = seenAssets.length;
         seenAssets.push(ev.target_asset_id);
         const isCrown = isCrownJewelAsset(ev.target_asset_id);
         const pal = isCrown ? NODE_COLORS.crown : NODE_COLORS.asset;
         nodeMap.set(assetKey, {
           id: assetKey,
-          position: { x: 280 + col * 210, y: col % 2 === 0 ? 70 : 210 },
+          position: { x: 270 + Math.floor(index / 2) * 250, y: index % 2 === 0 ? 0 : 220 },
+          sourcePosition: Position.Right,
+          targetPosition: Position.Left,
           data: {
             label: `${isCrown ? '👑 ' : '🖥️ '}${ev.target_asset_id}`,
             event: ev,
@@ -88,18 +92,23 @@ export default function AttackGraph({ events = [], onSelectEvent }) {
     return { nodes: Array.from(nodeMap.values()), edges: edgeList };
   }, [events]);
 
+  // Remounting when the events change makes React Flow fit the new graph to the panel.
+  const graphKey = events.map((ev) => ev.event_id).join('|');
+
   return (
     <div className="h-[340px] w-full rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
+        key={graphKey}
         fitView
+        fitViewOptions={{ padding: 0.08 }}
+        minZoom={0.2}
         onNodeClick={(_, node) => node?.data?.event && onSelectEvent?.(node.data.event)}
         onEdgeClick={(_, edge) => edge?.data?.event && onSelectEvent?.(edge.data.event)}
       >
         <Background color="#1e293b" gap={18} />
         <Controls className="bg-slate-900 border-slate-700 text-slate-200" />
-        <MiniMap nodeColor="#38bdf8" maskColor="rgba(2, 6, 23, 0.75)" />
       </ReactFlow>
     </div>
   );

@@ -25,6 +25,8 @@ export default function SocDashboard() {
     handleActionDecision,
     handleFalsePositive,
     handleSimulateFalsifier,
+    falsifierDemo,
+    closeFalsifierDemo,
   } = useCaidSoc();
 
   const [inspectedEvent, setInspectedEvent] = useState(null);
@@ -83,6 +85,8 @@ export default function SocDashboard() {
             onRejectAction={(incId, actId) => handleActionDecision(incId, actId, 'REJECTED')}
             onMarkFalsePositive={handleFalsePositive}
             onRunFalsifierDemo={handleSimulateFalsifier}
+            falsifierDemo={falsifierDemo}
+            onCloseFalsifierDemo={closeFalsifierDemo}
           />
         </section>
       </main>

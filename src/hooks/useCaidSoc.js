@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   decideAction,
   fetchIncidentDetail,
@@ -14,6 +14,8 @@ export function useCaidSoc() {
   const [incidents, setIncidents] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
+  const latestDetailId = useRef(null);
+  const openNextIncident = useRef(false);
   const [visibility, setVisibility] = useState({ score: 1.0, sources: {}, missing: [] });
   const [metrics, setMetrics] = useState({
     rawEvents: 0,
@@ -24,6 +26,7 @@ export function useCaidSoc() {
   });
   const [sseConnected, setSseConnected] = useState(false);
   const [replaying, setReplaying] = useState(false);
+  const [falsifierDemo, setFalsifierDemo] = useState(null);
 
   const refreshOverview = useCallback(async () => {
     try {
@@ -38,16 +41,20 @@ export function useCaidSoc() {
       if (incList.length && !selectedId) {
         setSelectedId(incList[0].incident_id);
       }
+      return incList;
     } catch {
       // backend may still be starting
+      return [];
     }
   }, [selectedId]);
 
   const refreshDetail = useCallback(async (id) => {
     if (!id) return;
+    latestDetailId.current = id;
     try {
       const d = await fetchIncidentDetail(id);
-      setDetail(d);
+      // Ignore a slow reply for an incident that is no longer selected.
+      if (latestDetailId.current === id) setDetail(d);
     } catch {
       // ignore
     }
@@ -65,7 +72,12 @@ export function useCaidSoc() {
     const es = new EventSource('/api/stream/incidents');
     es.onopen = () => setSseConnected(true);
     es.onerror = () => setSseConnected(false);
-    es.addEventListener('incident', () => {
+    es.addEventListener('incident', (event) => {
+      // During a replay, open the first new incident without waiting for the AI report.
+      if (openNextIncident.current) {
+        openNextIncident.current = false;
+        setSelectedId(JSON.parse(event.data).incidentId);
+      }
       refreshOverview();
       if (selectedId) refreshDetail(selectedId);
     });
@@ -74,10 +86,15 @@ export function useCaidSoc() {
 
   const handleReplay = async () => {
     setReplaying(true);
+    openNextIncident.current = true;
     try {
-      await replayHeroScenario();
-      await refreshOverview();
+      const { incidentIds = [] } = await replayHeroScenario();
+      const incList = await refreshOverview();
+      // The list is sorted by risk, so this opens the most serious new incident.
+      const newest = incList.find((inc) => incidentIds.includes(inc.incident_id));
+      if (newest) setSelectedId(newest.incident_id);
     } finally {
+      openNextIncident.current = false;
       setReplaying(false);
     }
   };
@@ -98,8 +115,8 @@ export function useCaidSoc() {
   };
 
   const handleSimulateFalsifier = async (incidentId) => {
-    await simulateFalsifier(incidentId);
-    await refreshDetail(incidentId);
+    const result = await simulateFalsifier(incidentId);
+    setFalsifierDemo({ incidentId, audit: result.falsifier_audit });
   };
 
   return {
@@ -115,5 +132,7 @@ export function useCaidSoc() {
     handleActionDecision,
     handleFalsePositive,
     handleSimulateFalsifier,
+    falsifierDemo,
+    closeFalsifierDemo: () => setFalsifierDemo(null),
   };
 }
