@@ -67,6 +67,7 @@ export default function Overview({ incidents, metrics, visibility, onOpenInciden
   const urgent = open.filter((i) => i.severity === 'CRITICAL' || i.severity === 'HIGH');
   const chart = LEVELS.map((l) => ({ level: l.charAt(0) + l.slice(1).toLowerCase(), count: open.filter((i) => i.severity === l).length }));
   const sources = Object.entries(visibility.sources || {});
+  const receiving = sources.filter(([, on]) => on).length;
 
   return (
     <div className="space-y-4">
@@ -110,7 +111,7 @@ export default function Overview({ incidents, metrics, visibility, onOpenInciden
           <Funnel metrics={metrics} />
         </Card>
 
-        <Card title="Log sources" action={sources.length > 0 && <Tag tone={visibility.missing?.length ? 'outline' : 'grey'}>{Math.round((visibility.score ?? 1) * 100)}% visible</Tag>}>
+        <Card title="Log sources" action={sources.length > 0 && <Tag tone={receiving < sources.length ? 'outline' : 'grey'}>{receiving} of {sources.length} sending</Tag>}>
           {sources.length ? (
             <ul className="space-y-3 text-sm">
               {sources.map(([id, on]) => (

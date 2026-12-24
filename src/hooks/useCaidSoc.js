@@ -73,31 +73,60 @@ export function useCaidSoc() {
     if (selectedId) refreshDetail(selectedId);
   }, [selectedId, refreshDetail]);
 
+  // One live connection for the whole visit. It reads the selected incident from here,
+  // so opening another incident does not reconnect and cannot miss an update.
+  const live = useRef({});
   useEffect(() => {
-    const es = new EventSource('/api/stream/incidents');
-    es.onopen = () => setSseConnected(true);
-    es.onerror = () => setSseConnected(false);
-    es.addEventListener('incident', (event) => {
-      // During a replay, open the first new incident without waiting for the AI report.
-      if (openNextIncident.current) {
-        openNextIncident.current = false;
-        setSelectedId(JSON.parse(event.data).incidentId);
-      }
-      refreshOverview();
-      if (selectedId) refreshDetail(selectedId);
-    });
-    es.addEventListener('replay', (event) => {
-      const progress = JSON.parse(event.data);
-      refreshOverview();
-      if (!progress.done) {
-        setReplay(progress);
-        return;
-      }
-      openNextIncident.current = false;
-      setReplay(progress.error ? { error: progress.error } : null);
-    });
-    return () => es.close();
+    live.current = { refreshOverview, refreshDetail, selectedId };
   }, [refreshOverview, refreshDetail, selectedId]);
+
+  useEffect(() => {
+    let es;
+    let retry;
+    const reload = () => {
+      live.current.refreshOverview();
+      live.current.refreshDetail(live.current.selectedId);
+    };
+    const connect = () => {
+      es = new EventSource('/api/stream/incidents');
+      es.onopen = () => {
+        setSseConnected(true);
+        // Catch up on anything that changed while disconnected.
+        reload();
+      };
+      es.onerror = () => {
+        setSseConnected(false);
+        // The browser gives up when the backend is down, so keep trying ourselves.
+        if (es.readyState === EventSource.CLOSED) {
+          clearTimeout(retry);
+          retry = setTimeout(connect, 3000);
+        }
+      };
+      es.addEventListener('incident', (event) => {
+        // During a replay, open the first new incident without waiting for the AI report.
+        if (openNextIncident.current) {
+          openNextIncident.current = false;
+          setSelectedId(JSON.parse(event.data).incidentId);
+        }
+        reload();
+      });
+      es.addEventListener('replay', (event) => {
+        const progress = JSON.parse(event.data);
+        live.current.refreshOverview();
+        if (!progress.done) {
+          setReplay(progress);
+          return;
+        }
+        openNextIncident.current = false;
+        setReplay(progress.error ? { error: progress.error } : null);
+      });
+    };
+    connect();
+    return () => {
+      clearTimeout(retry);
+      es.close();
+    };
+  }, []);
 
   const handleReplay = useCallback(async () => {
     setReplay({ step: 0, total: 0 });

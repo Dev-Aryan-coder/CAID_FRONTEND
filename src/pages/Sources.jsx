@@ -13,14 +13,17 @@ const ABOUT = {
 export default function Sources({ visibility }) {
   const score = Math.round((visibility.score ?? 1) * 100);
   const missing = visibility.missing || [];
+  const heard = Object.values(visibility.sources || {}).some(Boolean);
   return (
     <div className="space-y-4">
-      <Card title="What CAID can see" action={<span className="text-2xl font-semibold tabular-nums">{score}%</span>}>
-        <Meter value={score} label="Log sources visible" />
+      <Card title="What CAID can see" action={<span className="text-2xl font-semibold tabular-nums">{heard ? `${score}%` : 'Waiting'}</span>}>
+        <Meter value={heard ? score : 0} label="Log sources visible" />
         <p className="mt-3 text-sm text-dim">
           {missing.length
             ? `No logs yet from: ${missing.map((m) => SOURCE_LABELS[m] || m).join(', ')}. Risk scores are lowered while sources are missing.`
-            : 'CAID has not noticed any missing source since the backend started.'}
+            : heard
+              ? 'Every log source is sending.'
+              : 'No logs have arrived since the backend started. Press Replay attack to see it work.'}
         </p>
       </Card>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
