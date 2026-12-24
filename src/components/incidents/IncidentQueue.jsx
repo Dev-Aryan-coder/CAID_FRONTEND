@@ -1,10 +1,22 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, User } from 'lucide-react';
 import { SEVERITY_STYLES } from '../../utils/formatters';
 import { CardSpotlight } from '../ui/card-spotlight';
 
 export default function IncidentQueue({ incidents, selectedId, onSelect }) {
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const listRef = useRef(null);
+
+  // Keep the open incident in view, because the list reorders as scores change.
+  useEffect(() => {
+    const list = listRef.current;
+    const card = list?.querySelector(`[data-incident="${selectedId}"]`);
+    if (!card) return;
+    const offset = card.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    if (offset < 0 || offset + card.offsetHeight > list.clientHeight) {
+      list.scrollTo({ top: list.scrollTop + offset - 8, behavior: 'smooth' });
+    }
+  }, [selectedId, incidents]);
   const filtered = incidents.filter((inc) =>
     statusFilter === 'ALL' ? true : inc.status === statusFilter
   );
@@ -31,7 +43,7 @@ export default function IncidentQueue({ incidents, selectedId, onSelect }) {
         </select>
       </div>
 
-      <div className="space-y-2.5 max-h-[760px] overflow-y-auto pr-1">
+      <div ref={listRef} className="space-y-2.5 max-h-[760px] overflow-y-auto pr-1">
         {filtered.length === 0 && (
           <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-6 text-center text-xs text-slate-500">
             No incidents yet. Click <strong>Replay Attack Stream</strong> to ingest simulated multi-stage logs.
@@ -51,6 +63,7 @@ export default function IncidentQueue({ incidents, selectedId, onSelect }) {
               }
             >
               <button
+                data-incident={inc.incident_id}
                 onClick={() => onSelect(inc.incident_id)}
                 className="w-full text-left p-3.5 cursor-pointer"
               >

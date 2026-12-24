@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ReactFlow,
+  BaseEdge,
+  EdgeLabelRenderer,
   Background,
   Controls,
   MarkerType,
@@ -15,7 +17,45 @@ const NODE_COLORS = {
   asset: { bg: '#0f172a', border: '#38bdf8', text: '#e0f2fe' },
 };
 
+// Several events can join the same two systems. Each gets its own curve and label.
+function StepEdge({ id, sourceX, sourceY, targetX, targetY, markerEnd, style, data }) {
+  const dx = targetX - sourceX;
+  const dy = targetY - sourceY;
+  const length = Math.hypot(dx, dy) || 1;
+  const bendX = (sourceX + targetX) / 2 - (dy / length) * data.bend;
+  const bendY = (sourceY + targetY) / 2 + (dx / length) * data.bend;
+  // The label sits on the curve: in the middle, or nearer the target on long arrows that pass others.
+  const t = length > 330 ? 0.72 : 0.5;
+  const along = (a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c;
+  const labelX = along(sourceX, bendX, targetX);
+  // A short level arrow has no room for its label between the boxes, so the label goes above.
+  const level = Math.abs(dy) < 20 && data.bend === 0;
+  const labelY = along(sourceY, bendY, targetY) - (level ? 38 : 0);
+  return (
+    <>
+      <BaseEdge id={id} path={`M${sourceX},${sourceY} Q${bendX},${bendY} ${targetX},${targetY}`} markerEnd={markerEnd} style={style} />
+      <EdgeLabelRenderer>
+        <button
+          onClick={data.onSelect}
+          title={data.event.action}
+          style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`, pointerEvents: 'all' }}
+          className={`nodrag nopan absolute max-w-[170px] truncate rounded px-1.5 py-0.5 text-[11px] font-medium cursor-pointer border ${
+            data.newest ? 'bg-orange-500 text-slate-950 border-orange-300' : 'bg-slate-900 text-slate-200 border-slate-700'
+          }`}
+        >
+          {data.step}. {data.event.action}
+        </button>
+      </EdgeLabelRenderer>
+    </>
+  );
+}
+
+const EDGE_TYPES = { step: StepEdge };
+
 export default function AttackGraph({ events = [], onSelectEvent }) {
+  // Reusing unchanged boxes stops React Flow measuring them again, which made the arrows blink.
+  const [nodeCache] = useState(() => new Map());
+
   const { nodes, edges } = useMemo(() => {
     if (!events.length) return { nodes: [], edges: [] };
 
@@ -75,32 +115,52 @@ export default function AttackGraph({ events = [], onSelectEvent }) {
           ? `asset:${ev.source_host}`
           : `entity:${entityId}`;
 
+      const pair = `${sourceNodeId}>${assetKey}`;
+      const earlier = edgeList.filter((edge) => `${edge.source}>${edge.target}` === pair).length;
+      const newest = idx === sorted.length - 1;
+
       edgeList.push({
+        type: 'step',
         id: `edge-${ev.event_id}-${idx}`,
         source: sourceNodeId,
         target: assetKey,
-        label: `${ev.mitre_technique || ev.kill_chain_stage}: ${ev.action}`,
         animated: true,
-        data: { event: ev },
-        style: { stroke: '#f97316', strokeWidth: 2 },
-        labelStyle: { fill: '#cbd5e1', fontSize: 10, fontWeight: 500 },
-        labelBgStyle: { fill: '#0f172a', fillOpacity: 0.85 },
+        data: {
+          event: ev,
+          step: idx + 1,
+          newest,
+          bend: earlier === 0 ? 0 : 90 * Math.ceil(earlier / 2) * (earlier % 2 ? -1 : 1),
+          onSelect: () => onSelectEvent?.(ev),
+        },
+        style: { stroke: newest ? '#fb923c' : '#c2560c', strokeWidth: newest ? 3 : 2 },
         markerEnd: { type: MarkerType.ArrowClosed, color: '#f97316' },
       });
     });
 
-    return { nodes: Array.from(nodeMap.values()), edges: edgeList };
-  }, [events]);
+    const stable = Array.from(nodeMap.values()).map((node) => {
+      const key = `${node.id}|${node.position.x}|${node.position.y}|${node.data.event?.event_id}`;
+      if (!nodeCache.has(key)) nodeCache.set(key, node);
+      return nodeCache.get(key);
+    });
+    return { nodes: stable, edges: edgeList };
+  }, [events, onSelectEvent, nodeCache]);
 
-  // Remounting when the events change makes React Flow fit the new graph to the panel.
-  const graphKey = events.map((ev) => ev.event_id).join('|');
+  // Glide to fit the graph whenever it grows, instead of redrawing it.
+  const [flow, setFlow] = useState(null);
+  const graphSize = `${nodes.length}|${edges.length}|${events[0]?.event_id}`;
+  useEffect(() => {
+    if (!flow) return undefined;
+    const timer = setTimeout(() => flow.fitView({ padding: 0.08, duration: 500 }), 60);
+    return () => clearTimeout(timer);
+  }, [flow, graphSize]);
 
   return (
     <div className="h-[340px] w-full rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
-        key={graphKey}
+        edgeTypes={EDGE_TYPES}
+        onInit={setFlow}
         fitView
         fitViewOptions={{ padding: 0.08 }}
         minZoom={0.2}

@@ -7,6 +7,8 @@ import IncidentQueue from '../components/incidents/IncidentQueue';
 import AttackGraph from '../components/graph/AttackGraph';
 import AttackTimeline from '../components/timeline/AttackTimeline';
 import CaseFilePanel from '../components/ai/CaseFilePanel';
+import ScorePanel from '../components/incidents/ScorePanel';
+import ReportButton from '../components/incidents/ReportButton';
 import EvidenceDrawer from '../components/graph/EvidenceDrawer';
 import { BackgroundBeams } from '../components/ui/background-beams';
 import { CardSpotlight } from '../components/ui/card-spotlight';
@@ -20,7 +22,7 @@ export default function SocDashboard() {
     visibility,
     metrics,
     sseConnected,
-    replaying,
+    replay,
     handleReplay,
     handleActionDecision,
     handleFalsePositive,
@@ -38,7 +40,7 @@ export default function SocDashboard() {
       <Topbar
         visibility={visibility}
         sseConnected={sseConnected}
-        replaying={replaying}
+        replay={replay}
         onReplay={handleReplay}
       />
 
@@ -61,13 +63,18 @@ export default function SocDashboard() {
                 </h2>
               </div>
               {detail?.incident && (
-                <span className="text-[11px] font-mono text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded-full">
-                  {detail.events?.length || 0} correlated events
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[11px] font-mono text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded-full">
+                    {detail.events?.length || 0} correlated events
+                  </span>
+                  <ReportButton detail={detail} />
+                </div>
               )}
             </div>
             <AttackGraph events={detail?.events || []} onSelectEvent={setInspectedEvent} />
           </CardSpotlight>
+
+          <ScorePanel incident={detail?.incident} breakdown={detail?.score_breakdown} />
 
           <AttackTimeline
             events={detail?.events || []}

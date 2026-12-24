@@ -1,130 +1,60 @@
-# CAID Frontend — Cyber AI Defence SOC Dashboard
+# CAID dashboard
 
-**CAID (Cyber AI Defence)** is an entity-aware, cross-platform multi-stage cyberattack correlation, kill-chain graph reconstruction, and falsifier-verified AI investigation platform built for **PS-01 // Cybersecurity**.
+The React dashboard for **CAID: Cyber AI Defence**, which turns scattered security alerts into one attack story and checks what the AI says about it. Built for hackathon problem statement **PS-01, Cybersecurity**.
 
-This repository (`CAID_FRONTEND`) contains the **React 19 + Vite + Tailwind CSS v4** Security Operations Center (SOC) investigation dashboard.
+The backend, ML service and test results are in [CAID_BACKEND_AIML](https://github.com/Dev-Aryan-coder/CAID_BACKEND_AIML).
 
-- **Frontend Repository:** `https://github.com/Dev-Aryan-coder/CAID_FRONTEND.git`
-- **Backend + AI/ML Repository:** `https://github.com/Dev-Aryan-coder/CAID_BACKEND_AIML.git`
+## What you can do
 
----
+- **Watch an attack grow:** click **Replay Attack Live** and the graph, timeline and score build up step by step.
+- **See why:** each event shows the rule that flagged it, and **Why this score?** shows how the score adds up.
+- **Check the AI:** each sentence shows its evidence, and unsupported sentences are crossed out. A label shows whether the report is live AI, a saved answer or rule-based.
+- **Try to fool it:** **Simulate Hallucination** tests the five Falsifiers with an invented claim, without changing the real report.
+- **Decide:** approve or reject each recommended action, or mark the incident as a false positive. CAID records decisions and does not carry them out.
+- **Share it:** **PDF report** downloads the open incident. The PDF supports English and Western European letters.
 
-## Core Capabilities
+## Set up
 
-- **Live Multi-Stage Incident Queue:** Real-time Server-Sent Events (`GET /api/stream/incidents`) streaming correlated incidents with risk scores, severity badges, MITRE ATT&CK stages, and alert compression metrics (`Raw Events → Suspicious Triggers → Correlated Incidents`).
-- **Interactive Kill-Chain Attack Graph (`@xyflow/react`):** Visualizes entity-resolved relationships (`User / Identity → Host / Endpoint → Cloud IAM → Production Database → External IP`) with clickable nodes/edges.
-- **Evidence Drawer:** Click any stage or graph node to inspect the exact underlying ECS-normalized log event IDs, timestamps, source systems, IP addresses, and Isolation Forest anomaly scores.
-- **Chronological Attack Timeline:** Reconstructs multi-stage attack progression across Initial Access, Privilege Escalation, Lateral Movement, Data Access, and Exfiltration.
-- **Falsifier-Verified AI Case File Panel:** Displays the Groq Multi-LLM investigation output (`Router`, `Investigator`, `Challenger`, `Report Writer`, `Guard`) alongside **4 deterministic Plain-Code Falsifier checks** (Citation Existence/Ownership, Temporal Causality, Claim-vs-Evidence Gate, and Independent Risk Re-computation).
-- **Human-in-the-Loop Response & Feedback:**
-  - Approve or reject recommended containment actions (`POST /api/incidents/{id}/approve-action`).
-  - Mark false positives to feed the Pitfall Registry (`POST /api/incidents/{id}/mark-false-positive`).
-  - Trigger a live **Test Falsifier** demonstration (`POST /api/incidents/{id}/simulate-falsifier`) to watch plain-code checks catch and downgrade an unsupported exfiltration claim.
-- **Telemetry Visibility & Hero Scenario Replay:** Shows connected vs. missing log sources (`GET /api/visibility`) and triggers the simulated multi-stage attack replay (`POST /api/simulate/hero`).
+You need **Node.js 22.12 or newer** (or 20.19 and later in version 20) and the CAID backend running on port 8080.
 
----
-
-## Tech Stack
-
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **UI Framework** | React `19.3.1` + Vite `8.4.3` | Fast SPA development and production bundling |
-| **Styling** | Tailwind CSS `^4.3.5` (`@tailwindcss/vite`) | Dark SOC theme and responsive layout |
-| **Attack Graph** | `@xyflow/react` `^13.1.0` | Interactive node-and-edge kill-chain graph |
-| **Charts** | `recharts` `^3.11.3` | Risk and telemetry visualizations |
-| **Icons** | `lucide-react` `^1.94.0` | Crisp security & status iconography |
-| **Realtime** | Native `EventSource` (SSE) | Live incident updates without polling |
-
----
-
-## Project Structure
-
-```text
-CAID/
-├── index.html
-├── package.json
-├── vite.config.js                  # Proxies /api -> http://localhost:8080
-└── src/
-    ├── App.jsx                     # Root app shell
-    ├── main.jsx                    # React entry point
-    ├── index.css                   # Tailwind v4 imports & base styles
-    ├── api/
-    │   └── caidApi.js              # REST + SSE client for Spring Boot backend
-    ├── hooks/
-    │   └── useCaidSoc.js           # Central SOC state, SSE listener, and actions
-    ├── pages/
-    │   └── SocDashboard.jsx        # Main 3-column SOC investigation workspace
-    ├── components/
-    │   ├── layout/
-    │   │   └── Topbar.jsx          # Hero replay trigger, source visibility, status
-    │   ├── dashboard/
-    │   │   └── KPIStrip.jsx        # Alert compression & active incident metrics
-    │   ├── incidents/
-    │   │   └── IncidentQueue.jsx   # Prioritized incident list with risk badges
-    │   ├── graph/
-    │   │   ├── AttackGraph.jsx     # React Flow kill-chain graph
-    │   │   └── EvidenceDrawer.jsx  # Raw/ECS evidence inspector per event/node
-    │   ├── timeline/
-    │   │   └── AttackTimeline.jsx  # Chronological stage-by-stage attack story
-    │   └── ai/
-    │       └── CaseFilePanel.jsx   # AI investigation, Falsifiers & response approval
-    └── utils/
-        └── formatters.js           # Date, risk, severity, and badge helpers
-```
-
----
-
-## Prerequisites
-
-- **Node.js** `18+` (or `20+` LTS) and **npm**
-- **CAID Backend & ML/AI Service** running locally (see `CAID_BACKEND_AIML` README):
-  - Spring Boot API on `http://localhost:8080`
-  - FastAPI ML & Groq AI Service on `http://localhost:8001`
-  - MySQL 8.0 database `CAID_db`
-
----
-
-## Getting Started
-
-### 1. Clone and Install Dependencies
-
-```bash
+```powershell
 git clone https://github.com/Dev-Aryan-coder/CAID_FRONTEND.git
 cd CAID_FRONTEND
 npm install
 ```
 
-### 2. Run in Development Mode
+Create a file named `.env` in this folder with the same key as the backend:
 
-Vite is configured in `vite.config.js` to run on port `5173` and proxy all `/api/*` requests to `http://localhost:8080`:
+```properties
+CAID_API_KEY=THE_SAME_KEY_AS_THE_BACKEND
+```
 
-```bash
+Then start it and open http://localhost:5173:
+
+```powershell
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+The local Vite server adds the key to each request, so it never reaches the browser. The built version from `npm run build` cannot do this. To host it, put it behind a server that forwards `/api` and adds the `X-API-Key` header.
 
-### 3. Available Scripts
+## Problems
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server on `http://localhost:5173` with `/api` proxy |
-| `npm run build` | Build production bundle into `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint across `src/` |
+| What you see | What to do |
+|---|---|
+| No incidents, and "SSE IDLE" | Check that the backend is running and that both keys match, then restart `npm run dev` |
+| "Rule-based summary, no AI" | Groq keys are missing or the daily limit is used up |
+| "AI service offline" | Start the ML service on port 8001 |
 
----
+## Main files
 
-## Backend API Endpoints Consumed
+| File | Purpose |
+|---|---|
+| `src/pages/SocDashboard.jsx` | Page layout |
+| `src/hooks/useCaidSoc.js` | Data loading, live updates and actions |
+| `src/components/graph/AttackGraph.jsx` | Attack graph |
+| `src/components/incidents/ScorePanel.jsx` | "Why this score?" |
+| `src/components/ai/CaseFilePanel.jsx` | AI report, Falsifiers and approvals |
+| `src/utils/incidentReport.js` | PDF report |
+| `vite.config.js` | Local server, API forwarding and key |
 
-All requests go through `/api` (proxied to Spring Boot `:8080`):
-
-- `GET /api/incidents` — List all correlated incidents ordered by risk
-- `GET /api/incidents/{id}` — Fetch full incident details, events, graph nodes/edges, and AI case file
-- `POST /api/incidents/{id}/approve-action` — Approve/execute a recommended defensive response
-- `POST /api/incidents/{id}/mark-false-positive` — Flag false positive & record in Pitfall Registry
-- `POST /api/incidents/{id}/simulate-falsifier` — Run live Falsifier hallucination-catch demo
-- `POST /api/simulate/hero` — Replay the multi-stage Hero Attack Scenario into ingestion
-- `GET /api/visibility` — Connected vs. missing telemetry sources
-- `GET /api/metrics` — Raw events, suspicious triggers, correlated incidents, and compression ratio
-- `GET /api/stream/incidents` — Server-Sent Events (SSE) stream for real-time dashboard updates
+Built with React 19, Vite 8, Tailwind CSS 4, React Flow, Recharts and jsPDF.

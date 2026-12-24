@@ -22,8 +22,8 @@ export async function fetchMetrics() {
   return res.json();
 }
 
-export async function replayHeroScenario() {
-  const res = await fetch('/api/simulate/hero', { method: 'POST' });
+export async function startLiveReplay() {
+  const res = await fetch('/api/simulate/live', { method: 'POST' });
   if (!res.ok) throw new Error('Replay failed');
   return res.json();
 }

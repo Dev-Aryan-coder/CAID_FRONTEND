@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 
 // The local server adds the key to API requests, so it is never sent to the browser.
-const projectRoot = fileURLToPath(new URL('..', import.meta.url))
-const apiKey = loadEnv('', projectRoot, 'CAID_').CAID_API_KEY
+// It is read from .env in this folder, or in the folder above when both projects sit together.
+const readKey = (folder) => loadEnv('', fileURLToPath(new URL(folder, import.meta.url)), 'CAID_').CAID_API_KEY
+const apiKey = readKey('.') || readKey('..')
 
 export default defineConfig({
   devtools: {

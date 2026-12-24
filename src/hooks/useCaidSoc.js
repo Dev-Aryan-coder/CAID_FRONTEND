@@ -6,7 +6,7 @@ import {
   fetchMetrics,
   fetchVisibility,
   markIncidentFalsePositive,
-  replayHeroScenario,
+  startLiveReplay,
   simulateFalsifier,
 } from '../api/caidApi';
 
@@ -25,7 +25,8 @@ export function useCaidSoc() {
     pitfalls: 1,
   });
   const [sseConnected, setSseConnected] = useState(false);
-  const [replaying, setReplaying] = useState(false);
+  // null when idle, otherwise { step, total, waitingForAi } or { error }
+  const [replay, setReplay] = useState(null);
   const [falsifierDemo, setFalsifierDemo] = useState(null);
 
   const refreshOverview = useCallback(async () => {
@@ -81,21 +82,27 @@ export function useCaidSoc() {
       refreshOverview();
       if (selectedId) refreshDetail(selectedId);
     });
+    es.addEventListener('replay', (event) => {
+      const progress = JSON.parse(event.data);
+      refreshOverview();
+      if (!progress.done) {
+        setReplay(progress);
+        return;
+      }
+      openNextIncident.current = false;
+      setReplay(progress.error ? { error: progress.error } : null);
+    });
     return () => es.close();
   }, [refreshOverview, refreshDetail, selectedId]);
 
   const handleReplay = async () => {
-    setReplaying(true);
+    setReplay({ step: 0, total: 0 });
     openNextIncident.current = true;
     try {
-      const { incidentIds = [] } = await replayHeroScenario();
-      const incList = await refreshOverview();
-      // The list is sorted by risk, so this opens the most serious new incident.
-      const newest = incList.find((inc) => incidentIds.includes(inc.incident_id));
-      if (newest) setSelectedId(newest.incident_id);
-    } finally {
+      await startLiveReplay();
+    } catch {
       openNextIncident.current = false;
-      setReplaying(false);
+      setReplay({ error: 'The replay could not start. Is the backend running?' });
     }
   };
 
@@ -127,7 +134,7 @@ export function useCaidSoc() {
     visibility,
     metrics,
     sseConnected,
-    replaying,
+    replay,
     handleReplay,
     handleActionDecision,
     handleFalsePositive,

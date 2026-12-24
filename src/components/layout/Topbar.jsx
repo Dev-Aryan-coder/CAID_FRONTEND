@@ -3,7 +3,13 @@ import { Shield, Eye, Radio, Play } from 'lucide-react';
 import { Spotlight } from '../ui/spotlight';
 import { MovingBorderButton } from '../ui/moving-border';
 
-export default function Topbar({ visibility, sseConnected, replaying, onReplay }) {
+function replayLabel(replay) {
+  if (!replay || replay.error) return 'Replay Attack Live';
+  if (!replay.total) return 'Loading normal activity...';
+  return `Attack step ${replay.step} of ${replay.total}${replay.waitingForAi ? ', AI investigating' : ''}`;
+}
+
+export default function Topbar({ visibility, sseConnected, replay, onReplay }) {
   return (
     <header className="relative overflow-hidden border-b border-slate-800/80 glass-panel px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 z-20">
       <Spotlight className="-top-44 left-0 md:left-32" fill="#6366f1" />
@@ -54,9 +60,10 @@ export default function Topbar({ visibility, sseConnected, replaying, onReplay }
           </span>
         </div>
 
-        <MovingBorderButton onClick={onReplay} disabled={replaying}>
+        {replay?.error && <span className="text-xs text-rose-300">{replay.error}</span>}
+        <MovingBorderButton onClick={onReplay} disabled={Boolean(replay && !replay.error)}>
           <Play className="w-3.5 h-3.5 text-cyan-300" />
-          <span>{replaying ? 'Replaying Stream...' : 'Replay Attack Stream'}</span>
+          <span>{replayLabel(replay)}</span>
         </MovingBorderButton>
       </div>
     </header>
